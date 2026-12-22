@@ -46,7 +46,7 @@ export const codigos = {
   gravar: (lista) => { try { localStorage.setItem('reservas', JSON.stringify(lista)); } catch { /* aba anônima */ } },
 };
 
-/** O pente: cada dente é um horário livre. Os dentes cobertos pelo serviço acendem juntos. */
+/** O pente: cada dente é um horário livre. Só o escolhido acende; o intervalo aparece escrito. */
 export function pente(horarios, duracaoMin, escolhido, aoEscolher) {
   const periodos = [['Manhã', 0, 720], ['Tarde', 720, 1080], ['Noite', 1080, 1440]];
   const intervalo = (m) => `das ${hora(m)} às ${hora(m + duracaoMin)}`;
@@ -64,16 +64,11 @@ export function pente(horarios, duracaoMin, escolhido, aoEscolher) {
       type: 'button', className: 'dente', 'data-min': m, onclick: () => aoEscolher(m),
       'aria-pressed': String(m === escolhido), 'aria-label': intervalo(m),
     }, h('span', {}, hora(m))));
-    const marcar = (inicio, classe) => dentes.forEach((d) => {
-      const m = Number(d.dataset.min);
-      d.classList.toggle(classe, inicio != null && m >= inicio && m < inicio + duracaoMin);
-      d.classList.toggle(`${classe}-resto`, inicio != null && m > inicio && m < inicio + duracaoMin);
-    });
     dentes.forEach((d) => {
-      for (const ev of ['mouseenter', 'focus']) d.addEventListener(ev, () => { marcar(Number(d.dataset.min), 'previa'); explicar(Number(d.dataset.min)); });
-      for (const ev of ['mouseleave', 'blur']) d.addEventListener(ev, () => { marcar(null, 'previa'); explicar(escolhido); });
+      const m = Number(d.dataset.min);
+      for (const ev of ['mouseenter', 'focus']) d.addEventListener(ev, () => explicar(m));
+      for (const ev of ['mouseleave', 'blur']) d.addEventListener(ev, () => explicar(escolhido));
     });
-    if (lista.includes(escolhido)) marcar(escolhido, 'coberto');
     return h('div', { className: 'periodo' }, h('h3', {}, nome), h('div', { className: 'pente' }, dentes));
   }).filter(Boolean);
   return [legenda, ...grupos];

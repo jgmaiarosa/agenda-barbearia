@@ -10,7 +10,7 @@ const PUBLICO = fileURLToPath(new URL('../public', import.meta.url));
 const SESSAO_MS = 12 * 60 * 60 * 1000;
 const HASH_FALSO = gerarHashSenha(segredoAleatorio());
 
-export function criarApp({ db, relogio = () => new Date(), producao = false, loja }) {
+export function criarApp({ db, relogio = () => new Date(), producao = false, loja, aviso = null }) {
   const agenda = criarAgenda(db, relogio);
   const app = express();
   app.disable('x-powered-by');
@@ -61,7 +61,16 @@ export function criarApp({ db, relogio = () => new Date(), producao = false, loj
 
   app.post('/api/agendamentos', (req, res) => {
     limiteMarcar(req.ip);
-    res.status(201).json(agenda.marcar(req.body));
+    const marcado = agenda.marcar(req.body);
+    if (aviso) {
+      // Os dados vêm do banco, já conferidos. Não espera a Meta responder para atender o cliente.
+      const r = agenda.verReserva(marcado.codigo);
+      const [, mes, dia] = r.data.split('-');
+      const hh = String(Math.floor(r.inicio / 60)).padStart(2, '0');
+      const mm = String(r.inicio % 60).padStart(2, '0');
+      aviso({ cliente: r.cliente, servicos: r.servicos, barbeiro: r.barbeiro, quando: `${dia}/${mes} às ${hh}:${mm}` });
+    }
+    res.status(201).json(marcado);
   });
 
   // O código vai no corpo, não no endereço, para não ficar gravado em registros de acesso.

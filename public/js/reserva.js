@@ -27,20 +27,12 @@ function remarcar(codigo, reserva, caixa) {
   buscar();
 }
 
-/** Abre o WhatsApp com o aviso pronto; o cliente só toca em enviar. */
-function avisoPeloWhatsApp(r) {
-  const texto = `Olá! Marquei pela agenda: ${r.servicos} com ${r.barbeiro}, ${dataLonga(r.data)} às ${hora(r.inicio)}. Meu nome é ${r.cliente}.`;
-  const numero = loja.whatsapp ? `55${loja.whatsapp}` : '';
-  return h('a', { className: 'botao', href: `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, target: '_blank', rel: 'noopener' }, 'Avisar a barbearia no WhatsApp');
-}
-
 function cartao(codigo, r) {
   const caixa = h('article', { className: `reserva ${r.status}` });
   caixa.append(...[
     h('p', { className: 'situacao' }, SITUACAO[r.status]),
     h('h2', {}, `${dataLonga(r.data)}, ${hora(r.inicio)}`),
     h('p', {}, `${r.servicos} com ${r.barbeiro}. ${reais(r.preco)}, pago na barbearia.`),
-    r.status === 'agendado' && h('div', { className: 'acoes' }, avisoPeloWhatsApp(r)),
     r.podeAlterar && h('div', { className: 'acoes' },
       h('button', { className: 'botao secundario', type: 'button', onclick: () => remarcar(codigo, r, caixa) }, 'Remarcar'),
       h('button', {

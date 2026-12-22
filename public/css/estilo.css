@@ -69,10 +69,8 @@ small { display: block; color: var(--fumaca); font-size: .85rem; font-weight: 40
 .pente { display: flex; flex-wrap: wrap; row-gap: .75rem; }
 .dente { width: 3.5rem; background: none; border: 0; border-top: 12px solid var(--tartaruga); padding: 0 .28rem; }
 .dente span { display: flex; justify-content: center; align-items: end; height: 4.6rem; padding-bottom: .55rem; background: var(--porcelana); border-radius: 0 0 99px 99px; font-weight: 600; font-size: .86rem; font-variant-numeric: tabular-nums; }
-.dente:hover span, .dente.previa span { background: #f6e2bd; }
-.dente.coberto span { background: var(--vinho); color: var(--porcelana); }
-.dente.previa-resto span { background: #fbf0da; }
-.dente.coberto-resto span { background: #c98f98; color: var(--garrafa); }
+.dente:hover span { background: #f6e2bd; }
+.dente[aria-pressed=true] span { background: var(--vinho); color: var(--porcelana); }
 .legenda { color: var(--fumaca); margin-bottom: .9rem; }
 
 .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
