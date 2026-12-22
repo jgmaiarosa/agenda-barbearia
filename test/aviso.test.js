@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { criarAviso } from '../src/aviso.js';
 
 const config = { token: 'chave-de-teste', telefoneId: '123', modelo: 'novo_horario', destino: '(83) 99999-0000' };
-const dados = { cliente: 'Fulano', servicos: 'Corte', barbeiro: 'Rafael', quando: '23/12 às 10:00' };
+const dados = { evento: 'Novo horário', cliente: 'Fulano', servicos: 'Corte', barbeiro: 'Rafael', quando: '23/12 às 10:00' };
 
 test('sem as chaves, o aviso fica desligado', () => {
   assert.equal(criarAviso({ ...config, token: '' }), null);
@@ -16,7 +16,7 @@ test('monta a mensagem para o número da barbearia', async () => {
   const [url, corpo] = pedidos[0];
   assert.equal(url, 'https://graph.facebook.com/v26.0/123/messages');
   assert.equal(corpo.to, '5583999990000');
-  assert.deepEqual(corpo.template.components[0].parameters.map((p) => p.text), ['Fulano', 'Corte', 'Rafael', '23/12 às 10:00']);
+  assert.deepEqual(corpo.template.components[0].parameters.map((p) => p.text), ['Novo horário', 'Fulano', 'Corte', 'Rafael', '23/12 às 10:00']);
 });
 
 test('falha no envio não estoura erro nem registra dados do cliente', async () => {

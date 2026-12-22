@@ -82,3 +82,25 @@ test('login bloqueia depois de muitas tentativas', async () => {
   for (let i = 0; i < 10; i++) ultimo = await chamar('/api/equipe/entrar', { corpo: { login: 'dono', senha: 'x' } });
   assert.equal(ultimo.status, 429);
 });
+
+test('a barbearia é avisada ao marcar, remarcar e cancelar, e não quando o pedido é recusado', async () => {
+  const avisos = [];
+  const app = criarApp({
+    db: abrirBanco(':memory:', { senhaDoDono: 'senha-de-teste', registrar() {} }),
+    loja: { nome: 'Teste' }, relogio: () => new Date('2026-12-22T11:00:00Z'), aviso: (a) => avisos.push(a),
+  });
+  const s = await new Promise((ok) => { const x = app.listen(0, '127.0.0.1', () => ok(x)); });
+  const post = async (caminho, corpo) => (await fetch(`http://127.0.0.1:${s.address().port}${caminho}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
+  })).json();
+  const pedido = { servicos: [1], barbeiro: 1, data: '2026-12-23', inicio: 600, nome: 'Fulano', telefone: '83999990001' };
+  const { codigo } = await post('/api/agendamentos', pedido);
+  await post('/api/agendamentos', pedido); // ocupado: não avisa
+  await post('/api/reserva/remarcar', { codigo, data: '2026-12-23', inicio: 840 });
+  await post('/api/reserva/cancelar', { codigo });
+  await post('/api/reserva/cancelar', { codigo }); // já cancelado: não avisa
+  s.close();
+  assert.deepEqual(avisos.map((a) => [a.evento, a.quando]), [
+    ['Novo horário', '23/12 às 10:00'], ['Horário remarcado', '23/12 às 14:00'], ['Horário cancelado', '23/12 às 14:00'],
+  ]);
+});

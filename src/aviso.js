@@ -6,7 +6,7 @@ export function criarAviso({ token, telefoneId, modelo, destino, versao = 'v26.0
   const numero = String(destino ?? '').replace(/\D/g, '');
   if (!token || !telefoneId || !modelo || !numero) return null;
 
-  return async ({ cliente, servicos, barbeiro, quando }) => {
+  return async ({ evento, cliente, servicos, barbeiro, quando }) => {
     try {
       const resposta = await enviar(`https://graph.facebook.com/${versao}/${telefoneId}/messages`, {
         method: 'POST',
@@ -18,7 +18,7 @@ export function criarAviso({ token, telefoneId, modelo, destino, versao = 'v26.0
           template: {
             name: modelo,
             language: { code: 'pt_BR' },
-            components: [{ type: 'body', parameters: [cliente, servicos, barbeiro, quando].map((text) => ({ type: 'text', text })) }],
+            components: [{ type: 'body', parameters: [evento, cliente, servicos, barbeiro, quando].map((text) => ({ type: 'text', text })) }],
           },
         }),
         signal: AbortSignal.timeout(8000),

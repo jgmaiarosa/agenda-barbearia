@@ -41,6 +41,16 @@ export function criarApp({ db, relogio = () => new Date(), producao = false, loj
   app.use((req, res, next) => { req.body ??= {}; next(); });
   app.use(express.static(PUBLICO, { extensions: ['html'] }));
 
+  /** Os dados vêm do banco, já conferidos. Não espera a Meta responder para atender o cliente. */
+  function avisar(evento, codigo) {
+    if (!aviso) return;
+    const r = agenda.verReserva(codigo);
+    const [, mes, dia] = r.data.split('-');
+    const hh = String(Math.floor(r.inicio / 60)).padStart(2, '0');
+    const mm = String(r.inicio % 60).padStart(2, '0');
+    aviso({ evento, cliente: r.cliente, servicos: r.servicos, barbeiro: r.barbeiro, quando: `${dia}/${mes} às ${hh}:${mm}` });
+  }
+
   // ---------- Público ----------
   app.get('/api/loja', (req, res) => {
     res.json({
@@ -62,14 +72,7 @@ export function criarApp({ db, relogio = () => new Date(), producao = false, loj
   app.post('/api/agendamentos', (req, res) => {
     limiteMarcar(req.ip);
     const marcado = agenda.marcar(req.body);
-    if (aviso) {
-      // Os dados vêm do banco, já conferidos. Não espera a Meta responder para atender o cliente.
-      const r = agenda.verReserva(marcado.codigo);
-      const [, mes, dia] = r.data.split('-');
-      const hh = String(Math.floor(r.inicio / 60)).padStart(2, '0');
-      const mm = String(r.inicio % 60).padStart(2, '0');
-      aviso({ cliente: r.cliente, servicos: r.servicos, barbeiro: r.barbeiro, quando: `${dia}/${mes} às ${hh}:${mm}` });
-    }
+    avisar('Novo horário', marcado.codigo);
     res.status(201).json(marcado);
   });
 
@@ -77,10 +80,15 @@ export function criarApp({ db, relogio = () => new Date(), producao = false, loj
   const reserva = express.Router();
   reserva.use((req, res, next) => { limiteCodigo(req.ip); next(); });
   reserva.post('/ver', (req, res) => res.json(agenda.verReserva(req.body.codigo)));
-  reserva.post('/cancelar', (req, res) => { agenda.cancelarReserva(req.body.codigo); res.json({ ok: true }); });
+  reserva.post('/cancelar', (req, res) => {
+    agenda.cancelarReserva(req.body.codigo);
+    avisar('Horário cancelado', req.body.codigo);
+    res.json({ ok: true });
+  });
   reserva.post('/horarios', (req, res) => res.json(agenda.horariosParaRemarcar(req.body.codigo, req.body.data)));
   reserva.post('/remarcar', (req, res) => {
     agenda.remarcar(req.body.codigo, req.body.data, req.body.inicio);
+    avisar('Horário remarcado', req.body.codigo);
     res.json({ ok: true });
   });
   app.use('/api/reserva', reserva);

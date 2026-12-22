@@ -15,7 +15,7 @@ Agendamento online com três visões: o **cliente** escolhe serviço, barbeiro e
 ## O que faz
 
 - Horários de hora em hora, das 9h às 18h (o dono muda no painel).
-- Aviso automático no WhatsApp da barbearia quando um cliente marca (opcional, pela API da Meta).
+- Aviso automático no WhatsApp da barbearia quando um cliente marca, remarca ou cancela (opcional, pela API da Meta).
 - Vários serviços no mesmo horário, somando duração e preço.
 - "Quem estiver livre": escolhe o barbeiro com menos clientes no dia.
 - O cliente vê, remarca e cancela por um link próprio, sem criar conta.
@@ -64,7 +64,7 @@ npm test
 ## Limites conhecidos
 
 - O telefone não é confirmado por código. Há um limite de 2 horários futuros por número, mas alguém pode inventar números. Confirmar por SMS ou WhatsApp exige um serviço pago.
-- O aviso automático exige conta na plataforma WhatsApp Business da Meta, modelo de mensagem aprovado e pode ser cobrado. Foi testado com respostas simuladas, não com envio real. Não avisa remarcação nem cancelamento.
+- O aviso automático exige conta na plataforma WhatsApp Business da Meta, modelo de mensagem aprovado e pode ser cobrado. Foi testado com respostas simuladas, não com envio real.
 - Sem pagamento online.
 - Atende uma barbearia por instalação.
 - Os limites de tentativas ficam na memória e zeram quando o servidor reinicia.
