@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barbearia Pente Fino: marque seu horário</title>
+  <meta name="description" content="Escolha o serviço e o horário livre. Leva menos de um minuto.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/">Pente Fino</a>
+    <nav><a href="/reserva">Meus horários</a></nav>
+  </header>
+
+  <section class="abertura">
+    <div>
+      <h1>Seu horário, sem esperar resposta no WhatsApp.</h1>
+      <p>Escolha o serviço, o barbeiro e um dente livre do pente.</p>
+    </div>
+    <p id="endereco" class="endereco"></p>
+  </section>
+
+  <main class="colunas">
+    <form id="form" novalidate>
+      <section class="passo">
+        <h2>O que vai ser hoje?</h2>
+        <div id="servicos"></div>
+      </section>
+      <section class="passo">
+        <h2>Com quem?</h2>
+        <div id="barbeiros" class="opcoes"></div>
+      </section>
+      <section class="passo">
+        <h2>Que dia?</h2>
+        <div id="dias" class="dias"></div>
+      </section>
+      <section class="passo">
+        <h2>Que horas?</h2>
+        <div id="horarios" aria-live="polite"></div>
+      </section>
+      <section class="passo">
+        <h2>Para quem avisar?</h2>
+        <div class="campos">
+          <label>Nome <input id="nome" autocomplete="name" maxlength="60" required></label>
+          <label>Celular com DDD <input id="telefone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="(83) 99999-0000" required></label>
+        </div>
+        <p class="nota">Nome e celular são usados só para a barbearia cuidar do seu horário.</p>
+      </section>
+    </form>
+
+    <aside class="comanda" aria-label="Resumo">
+      <h2>Sua comanda</h2>
+      <ul id="itens"></ul>
+      <dl>
+        <div><dt>Quando</dt><dd id="quando">Escolha o horário</dd></div>
+        <div><dt>Duração</dt><dd id="tempo">0 min</dd></div>
+        <div class="total"><dt>Total</dt><dd id="total">R$ 0,00</dd></div>
+      </dl>
+      <p id="erro" class="erro" role="alert"></p>
+      <button id="confirmar" class="botao" form="form" type="submit">Confirmar horário</button>
+      <p class="nota">Pagamento na barbearia.</p>
+    </aside>
+  </main>
+  <script type="module" src="/js/cliente.js"></script>
+</body>
+</html>

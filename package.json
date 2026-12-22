@@ -1,0 +1,18 @@
+{
+  "name": "agenda-barbearia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agenda online para barbearia: o cliente marca, o barbeiro vê o dia, o dono administra.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "demo": "node --env-file-if-exists=.env scripts/demo.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
