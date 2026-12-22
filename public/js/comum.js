@@ -49,22 +49,32 @@ export const codigos = {
 /** O pente: cada dente é um horário livre. Os dentes cobertos pelo serviço acendem juntos. */
 export function pente(horarios, duracaoMin, escolhido, aoEscolher) {
   const periodos = [['Manhã', 0, 720], ['Tarde', 720, 1080], ['Noite', 1080, 1440]];
-  return periodos.map(([nome, de, ate]) => {
+  const intervalo = (m) => `das ${hora(m)} às ${hora(m + duracaoMin)}`;
+  const legenda = h('p', { className: 'legenda' });
+  const explicar = (m) => {
+    legenda.textContent = m == null
+      ? `Horários de hora em hora. Seu atendimento leva ${duracao(duracaoMin)}.`
+      : `Seu atendimento: ${intervalo(m)}.`;
+  };
+  explicar(escolhido);
+  const grupos = periodos.map(([nome, de, ate]) => {
     const lista = horarios.filter((m) => m >= de && m < ate);
     if (!lista.length) return null;
     const dentes = lista.map((m) => h('button', {
       type: 'button', className: 'dente', 'data-min': m, onclick: () => aoEscolher(m),
-      'aria-pressed': String(m === escolhido),
+      'aria-pressed': String(m === escolhido), 'aria-label': intervalo(m),
     }, h('span', {}, hora(m))));
     const marcar = (inicio, classe) => dentes.forEach((d) => {
       const m = Number(d.dataset.min);
       d.classList.toggle(classe, inicio != null && m >= inicio && m < inicio + duracaoMin);
+      d.classList.toggle(`${classe}-resto`, inicio != null && m > inicio && m < inicio + duracaoMin);
     });
     dentes.forEach((d) => {
-      for (const ev of ['mouseenter', 'focus']) d.addEventListener(ev, () => marcar(Number(d.dataset.min), 'previa'));
-      for (const ev of ['mouseleave', 'blur']) d.addEventListener(ev, () => marcar(null, 'previa'));
+      for (const ev of ['mouseenter', 'focus']) d.addEventListener(ev, () => { marcar(Number(d.dataset.min), 'previa'); explicar(Number(d.dataset.min)); });
+      for (const ev of ['mouseleave', 'blur']) d.addEventListener(ev, () => { marcar(null, 'previa'); explicar(escolhido); });
     });
     if (lista.includes(escolhido)) marcar(escolhido, 'coberto');
     return h('div', { className: 'periodo' }, h('h3', {}, nome), h('div', { className: 'pente' }, dentes));
   }).filter(Boolean);
+  return [legenda, ...grupos];
 }

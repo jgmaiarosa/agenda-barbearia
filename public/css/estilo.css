@@ -71,6 +71,9 @@ small { display: block; color: var(--fumaca); font-size: .85rem; font-weight: 40
 .dente span { display: flex; justify-content: center; align-items: end; height: 4.6rem; padding-bottom: .55rem; background: var(--porcelana); border-radius: 0 0 99px 99px; font-weight: 600; font-size: .86rem; font-variant-numeric: tabular-nums; }
 .dente:hover span, .dente.previa span { background: #f6e2bd; }
 .dente.coberto span { background: var(--vinho); color: var(--porcelana); }
+.dente.previa-resto span { background: #fbf0da; }
+.dente.coberto-resto span { background: #c98f98; color: var(--garrafa); }
+.legenda { color: var(--fumaca); margin-bottom: .9rem; }
 
 .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
 label { display: block; font-weight: 500; }

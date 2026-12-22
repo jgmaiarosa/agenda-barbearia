@@ -88,8 +88,8 @@ export function abrirBanco(caminho = 'dados/agenda.db', { senhaDoDono, registrar
 
     const dia = db.prepare('INSERT INTO expediente VALUES (?,?,?,?,?)');
     dia.run(0, null, null, null, null); // domingo fechado
-    for (let d = 1; d <= 5; d++) dia.run(d, 9 * 60, 19 * 60, 12 * 60, 13 * 60);
-    dia.run(6, 8 * 60, 17 * 60, null, null);
+    for (let d = 1; d <= 5; d++) dia.run(d, 9 * 60, 18 * 60, 12 * 60, 13 * 60);
+    dia.run(6, 9 * 60, 18 * 60, null, null);
   }
   return db;
 }

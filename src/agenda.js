@@ -2,7 +2,7 @@
 import { transacao } from './db.js';
 import { hashDeCodigo, segredoAleatorio } from './seguranca.js';
 import {
-  ANTECEDENCIA_MIN, DIAS_A_FRENTE, MAX_FUTUROS_POR_TELEFONE, PRAZO_ALTERACAO_MIN,
+  ANTECEDENCIA_MIN, DIAS_A_FRENTE, MAX_FUTUROS_POR_TELEFONE, PASSO, PRAZO_ALTERACAO_MIN,
   agoraNaLoja, cabe, dataValida, diaDaSemana, exigir, horariosLivres,
   limparNome, limparTelefone, minutosAte, somarDias,
 } from './regras.js';
@@ -71,7 +71,7 @@ export function criarAgenda(db, relogio = () => new Date()) {
   }
 
   /** Entre os barbeiros livres naquele horário, escolhe o com menos clientes no dia. */
-  function escolherBarbeiro(data, inicio, duracao, escolha, ignorarId) {
+  function escolherBarbeiro(data, inicio, duracao, escolha, ignorarId, recusa = 'Esse horário acabou de ser ocupado. Escolha outro.') {
     const expediente = expedienteDe(data);
     const disponiveis = barbeirosPara(escolha)
       .filter((b) => cabe({ expediente, inicio, duracao, ocupados: ocupados(b.id, data, ignorarId) }))
@@ -80,12 +80,17 @@ export function criarAgenda(db, relogio = () => new Date()) {
         carga: db.prepare("SELECT COUNT(*) AS n FROM agendamentos WHERE barbeiro_id = ? AND data = ? AND status <> 'cancelado'").get(b.id, data).n,
       }))
       .sort((a, b) => a.carga - b.carga || a.id - b.id);
-    exigir(disponiveis.length, 'Esse horário acabou de ser ocupado. Escolha outro.', 409);
+    exigir(disponiveis.length, recusa, 409);
     return disponiveis[0];
   }
 
   function exigirHorario(inicio) {
     exigir(Number.isInteger(inicio) && inicio >= 0 && inicio < 1440 && inicio % 15 === 0, 'Horário inválido.');
+  }
+
+  function exigirHoraCheia(data, inicio) {
+    const abre = expedienteDe(data)?.abre;
+    exigir(abre != null && (inicio - abre) % PASSO === 0, 'Horário inválido.');
   }
 
   /** origem 'equipe' = encaixe no balcão: ignora antecedência e limite por telefone. */
@@ -101,6 +106,7 @@ export function criarAgenda(db, relogio = () => new Date()) {
         exigir(dataValida(data) && data >= agora().data, 'Não dá para encaixar em um dia que já passou.');
       } else {
         exigirDataDeCliente(data);
+        exigirHoraCheia(data, inicio);
         exigir(inicio >= minimoPara(data), 'Esse horário já passou ou está muito em cima.');
         const futuros = db.prepare("SELECT data, inicio FROM agendamentos WHERE telefone = ? AND status = 'agendado' AND data >= ?")
           .all(fone, agora().data)
@@ -109,7 +115,8 @@ export function criarAgenda(db, relogio = () => new Date()) {
           `Este telefone já tem ${MAX_FUTUROS_POR_TELEFONE} horários marcados. Cancele um para marcar outro.`, 409);
       }
 
-      const b = escolherBarbeiro(data, inicio, pedido.duracao, barbeiro);
+      const b = escolherBarbeiro(data, inicio, pedido.duracao, barbeiro, 0,
+        daEquipe ? 'Não cabe nesse horário: está ocupado, no almoço ou fora do expediente.' : undefined);
       const codigo = segredoAleatorio();
       const { lastInsertRowid } = db.prepare(`
         INSERT INTO agendamentos (barbeiro_id, data, inicio, duracao, preco, servicos, cliente, telefone, codigo_hash)
@@ -162,6 +169,7 @@ export function criarAgenda(db, relogio = () => new Date()) {
       exigirAlteravel(a);
       exigirHorario(inicio);
       exigirDataDeCliente(data);
+      exigirHoraCheia(data, inicio);
       exigir(inicio >= minimoPara(data), 'Esse horário já passou ou está muito em cima.');
       escolherBarbeiro(data, inicio, a.duracao, a.barbeiro_id, a.id);
       db.prepare('UPDATE agendamentos SET data = ?, inicio = ? WHERE id = ?').run(data, inicio, a.id);

@@ -29,9 +29,7 @@ test('não oferece horário que atravessa o almoço ou passa do fechamento', () 
 test('dois clientes não ficam no mesmo horário com o mesmo barbeiro', () => {
   const { agenda } = nova();
   agenda.marcar(pedido({ servicos: [6] })); // 10:00 a 11:00
-  for (const inicio of [600, 630, 585]) {
-    assert.throws(() => agenda.marcar(pedido({ inicio, telefone: '83999990002' })), /acabou de ser ocupado/);
-  }
+  assert.throws(() => agenda.marcar(pedido({ inicio: 600, telefone: '83999990002' })), /acabou de ser ocupado/);
   agenda.marcar(pedido({ inicio: 660, telefone: '83999990002' }));
 });
 
@@ -61,6 +59,12 @@ test('recusa passado, fora do expediente, domingo e data distante', () => {
   assert.throws(() => agenda.marcar(pedido({ inicio: 607 })), /inválido/);
 });
 
+test('cliente só marca de hora em hora, das 9h às 18h', () => {
+  const { agenda } = nova();
+  assert.deepEqual(agenda.livres(AMANHA, 30, 1).horarios, [9, 10, 11, 13, 14, 15, 16, 17].map((h) => h * 60));
+  assert.throws(() => agenda.marcar(pedido({ inicio: 555 })), /inválido/);
+});
+
 test('cada telefone tem no máximo 2 horários futuros', () => {
   const { agenda } = nova();
   agenda.marcar(pedido());
@@ -87,8 +91,8 @@ test('remarcar ignora o próprio horário, mas não o dos outros', () => {
   const { agenda } = nova();
   const { codigo } = agenda.marcar(pedido({ servicos: [6] }));
   agenda.marcar(pedido({ inicio: 840, telefone: '83999990002' }));
-  agenda.remarcar(codigo, AMANHA, 615);
-  assert.equal(agenda.verReserva(codigo).inicio, 615);
+  agenda.remarcar(codigo, AMANHA, 660);
+  assert.equal(agenda.verReserva(codigo).inicio, 660);
   assert.throws(() => agenda.remarcar(codigo, AMANHA, 840));
 });
 

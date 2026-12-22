@@ -69,6 +69,14 @@ test('não desativa barbeiro que tem cliente marcado', async () => {
   assert.equal(r.status, 409);
 });
 
+test('bloquear e liberar um horário', async () => {
+  const dono = await entrar('dono', 'senha-de-teste');
+  await chamar('/api/equipe/bloqueios', { cookie: dono, corpo: { data: '2026-12-24', inicio: 600, fim: 630 } });
+  const { bloqueios } = (await chamar('/api/equipe/agenda?data=2026-12-24', { cookie: dono })).corpo;
+  const r = await chamar(`/api/equipe/bloqueios/${bloqueios[0].id}`, { cookie: dono, metodo: 'DELETE', cabecalhos: { 'Content-Type': 'application/json' } });
+  assert.equal(r.status, 200);
+});
+
 test('login bloqueia depois de muitas tentativas', async () => {
   let ultimo;
   for (let i = 0; i < 10; i++) ultimo = await chamar('/api/equipe/entrar', { corpo: { login: 'dono', senha: 'x' } });

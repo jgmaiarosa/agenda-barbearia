@@ -1,7 +1,7 @@
 // Regras de horário. Não tocam no banco: recebem dados e devolvem respostas,
 // por isso são fáceis de testar. Horários são "minutos desde a meia-noite".
 
-export const PASSO = 15; // cada "dente do pente"
+export const PASSO = 60; // cliente marca de hora em hora (cada "dente do pente")
 export const DIAS_A_FRENTE = 30;
 export const ANTECEDENCIA_MIN = 30; // cliente não marca para daqui a 5 minutos
 export const PRAZO_ALTERACAO_MIN = 120; // cliente cancela ou remarca até 2h antes

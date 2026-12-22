@@ -95,7 +95,7 @@ $('#form').addEventListener('submit', async (e) => {
       nome: $('#nome').value, telefone: $('#telefone').value,
     });
     codigos.guardar(r.codigo);
-    location.href = `/reserva#${r.codigo}`;
+    location.href = `/reserva?novo#${r.codigo}`;
   } catch (erro) {
     $('#erro').textContent = erro.message;
     if (erro.status === 409) { estado.inicio = null; atualizar(); }

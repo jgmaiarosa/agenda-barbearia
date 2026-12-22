@@ -30,7 +30,7 @@ export function criarApp({ db, relogio = () => new Date(), producao = false, loj
       // Outro site não consegue mandar JSON nem forjar o Origin em nome do usuário (CSRF).
       if (req.method !== 'GET') {
         const origem = req.get('origin');
-        if (!req.is('application/json') || (origem && URL.parse(origem)?.host !== req.get('host'))) {
+        if (!req.get('content-type')?.startsWith('application/json') || (origem && URL.parse(origem)?.host !== req.get('host'))) {
           return res.status(403).json({ erro: 'Pedido recusado.' });
         }
       }
